@@ -1,10 +1,5 @@
-import { cp, mkdir, copyFile } from "node:fs/promises";
-import { resolve } from "node:path";
-const root = process.cwd();
-const dist = resolve(root, "dist");
-await mkdir(dist, { recursive: true });
-for (const name of ["index.html", "styles.css", "script.js"]) {
-  await copyFile(resolve(root, name), resolve(dist, name));
-}
-await cp(resolve(root, "assets"), resolve(dist, "assets"), {recursive: true, force: true});
-console.log("Prepared static site in dist/");
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const result = spawnSync(process.execPath, [fileURLToPath(new URL('./node_modules/next/dist/bin/next', import.meta.url)), 'build'], { cwd: fileURLToPath(new URL('./', import.meta.url)), stdio: 'inherit' });
+if (result.error) throw result.error;
+process.exit(result.status ?? 1);

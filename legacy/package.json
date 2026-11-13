@@ -1,0 +1,11 @@
+{
+  "name": "abgss-shiksha-na-ruke",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Responsive educational fundraising campaign landing page for ABGSS",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node --check script.js"
+  },
+  "license": "UNLICENSED"
+}

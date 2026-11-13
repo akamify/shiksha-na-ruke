@@ -1,28 +1,51 @@
-# Shiksha Na Ruke
+# Shiksha Na Ruke — Next.js + Razorpay
 
-A fully responsive, buildless-style HTML/CSS/JavaScript education fundraising campaign page for **Akhil Bhartiya Gramodyog Seva Sansthan (ABGSS), Bahraich**.
+Education campaign for Akhil Bhartiya Gramodyog Seva Sansthan (ABGSS), Bahraich. The original Hindi content, responsive design, photographs and historical-report qualifications are preserved.
 
-## Local development
+## Development
 
-Open `index.html` in a browser or serve the directory via any static server.
+Use Node.js 20.9+:
 
-## Build
-
-```bash
-npm run check
-npm run build
+```powershell
+npm install
+npm run dev
 ```
 
-The editable source files are at the project root; `dist/` is the deployment-ready static output. Both can be retained in a future GitHub repository.
+Open http://localhost:3000. For production mode:
 
-## Current scope
+```powershell
+npm test
+npm run build
+npm run check
+npm run check:payments
+npm start
+```
 
-- Responsive landing page and local user-interface interactions.
-- Documented historical figures explicitly attributed to supplied annual reports.
-- Authentic organization-supplied photos with alt descriptions.
-- Donation amount selector and functioning scroll-to-card CTAs.
-- **Payments are not connected:** clicking the donate submission button shows a transparent notice and collects no money.
-- Report download links are intentionally not exposed until privacy-reviewed public documents and registration data are approved.
-- AI-generated illustrative images shown earlier in the conversation were not present as accessible local image files, so the current site uses the actual supplied NGO photos. These illustrations may be added once exported/uploaded to the workspace.
+## Structure
 
-Do not upload unredacted identity documents, account/ITR files, or sensitive child information to the public site.
+- `src/app/page.jsx`: page composition, with 15 section components.
+- `src/app/layout.jsx`: Hindi document, metadata and fonts.
+- `src/app/globals.css`: preserved responsive styles.
+- `src/components/sections/`: Hero, Mission, OurWork, Approach, Support, GirlsEducation, Impact, Stories, Gallery, Donate, Transparency, About, Faq and Closing, plus TrustBar.
+- `src/components/Header.jsx`: mobile navigation, scroll state and keyboard controls.
+- `src/components/DonationForm.jsx`: React amount selection and Razorpay checkout.
+- `src/app/api/donations/`: server order creation and payment verification.
+- `src/lib/`: payment validation, HMAC verification and request guards.
+- `public/assets/`: original images.
+- `legacy/`: original static source and previous build, retained for reference.
+
+Only interactive controls use client components. Presentation sections render on the server. `build.mjs` now delegates to Next.js instead of copying HTML into dist.
+
+## Payments
+
+Credentials are in ignored `.env`; the secret is server-only. Restart the server after changing credentials. Live keys enable real charges when a visitor completes checkout. Shared keys should be rotated before launch. Test mode requires a matching Razorpay test key pair.
+
+One-time contributions support ₹1–₹1,00,000. The server creates INR orders and verifies signature, order association, amount, currency, campaign and captured status. Pending verification can be retried without another payment. Monthly subscriptions and automatic tax receipts are not implemented. Razorpay is the payment record source; there is no separate donation database or webhook consumer.
+
+See [payment operations](docs/razorpay.md) for automatic capture, reconciliation and hosting settings. Automated tests mock the provider and make no real payment requests. A sandbox checkout still needs to be completed before live launch.
+
+## Hosting
+
+Use a host supporting Next.js Node API routes, with HTTPS and environment secrets. Set `APP_ORIGIN` and `NEXT_PUBLIC_SITE_URL` to the exact real website origin. The retained `.openai/hosting.json` describes the previous static deployment and must be adapted before using that workflow; its old dist output is now under legacy. This migration does not publish or change the previously hosted site.
+
+Report downloads remain unpublished as in the original page. Historical reach figures retain their original year and overlap qualifications. No new tax-benefit or foreign-donation eligibility claims have been added.

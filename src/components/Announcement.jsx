@@ -1,0 +1,1 @@
+export default function Announcement() { return (<div className="announcement"><span className="announcement-dot"></span> A community education initiative by Akhil Bhartiya Gramodyog Seva Sansthan <a href="#transparency">Explore our reports <span aria-hidden="true">↗</span></a></div>); }

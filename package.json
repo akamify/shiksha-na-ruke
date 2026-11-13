@@ -4,8 +4,20 @@
   "private": true,
   "description": "Responsive educational fundraising campaign landing page for ABGSS",
   "scripts": {
-    "build": "node build.mjs",
-    "check": "node --check script.js"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check-site.mjs",
+    "check:payments": "node scripts/smoke-test.mjs"
   },
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "next": "^16.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
 }

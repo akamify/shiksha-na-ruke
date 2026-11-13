@@ -1,0 +1,12 @@
+export default function OurWork() {
+  return (<section className="section field-section" id="work"><div className="wrap">
+      <div className="section-heading-row"><div><span className="section-tag light"><span>02</span> OUR WORK SO FAR</span><h2>काम जो शब्दों<br/>से आगे बढ़ा<span className="period">.</span></h2></div><p>हमारे वार्षिक प्रतिवेदनों में शिक्षा, बाल अधिकार और प्रारंभिक विकास से जुड़े कई प्रयास दर्ज हैं। नीचे पिछले वर्षों की चुनिंदा गतिविधियाँ दी गई हैं।</p></div>
+      <div className="field-feature"><div className="field-photo"><img src="/assets/early-learning.jpg" loading="lazy" alt="Children in yellow school uniforms gathered with parents and local community members"/><span className="image-credit">REAL COMMUNITY PHOTOGRAPH</span></div><div className="field-info"><span className="mini-label">EARLY LEARNING / COMMUNITY</span><h3>सीखने की शुरुआत<br/>बचपन से होती है।</h3><p>2023–24 के प्रतिवेदन के अनुसार, संस्था ने लोढ़नपुरवा और नई बस्ती में दो प्रारंभिक शिक्षा केंद्रों के माध्यम से बच्चों के विकास और मूल्य-आधारित सीखने से संबंधित गतिविधियाँ संचालित कीं।</p><div className="fact-list"><div><b>100</b><span>Children reported in 2023–24</span></div><div><b>02</b><span>Pre-school centres reported</span></div></div><a className="text-link light-link" href="#transparency">Read the annual report ↗</a></div></div>
+      <div className="program-grid">
+        <article className="program-card"><div className="program-head"><span>2022—23</span><span>↗</span></div><h3>Bridge Classes</h3><p>पाँच ग्राम पंचायतों में 200 स्कूल से बाहर बच्चों के लिए ब्रिज क्लासेज का उल्लेख।</p><small>200 children · Reported activity</small></article>
+        <article className="program-card"><div className="program-head"><span>2024—25</span><span>↗</span></div><h3>Beti Bachao–Beti Padhao</h3><p>बालिका शिक्षा, समानता, अधिकार और करियर पर जागरूकता सत्रों का उल्लेख।</p><small>2,900 students · Reported reach</small></article>
+        <article className="program-card"><div className="program-head"><span>2024—25</span><span>↗</span></div><h3>Career Guidance</h3><p>विद्यार्थियों के लिए करियर मार्गदर्शन और कौशल-संबंधी गतिविधियाँ रिपोर्ट में दर्ज हैं।</p><small>600 students · Reported activity</small></article>
+      </div>
+      <p className="report-caveat">Figures are taken from ABGSS annual activity reports for the respective years, may overlap between programs, and are not current Shiksha Na Ruke campaign results.</p>
+    </div></section>);
+}

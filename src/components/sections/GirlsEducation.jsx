@@ -1,0 +1,3 @@
+export default function GirlsEducation() {
+  return (<section className="girls-section"><div className="wrap girls-inner"><div className="girls-icon">✳</div><div><span className="section-tag light"><span>05</span> EMPOWER HER FUTURE</span><h2>जब बेटी पढ़ती है,<br/>भविष्य बदलता है।</h2><p>हर बेटी को शिक्षा का समान अवसर मिलना चाहिए। ABGSS के 2024–25 प्रतिवेदन में बालिका शिक्षा, समानता, अधिकार और करियर जागरूकता पर आयोजित गतिविधियों का उल्लेख है।</p><a href="#donation-card" className="button button-cream">Support Girls' Education <span>↗</span></a></div><div className="girls-shape" aria-hidden="true">शि<br/>क्षा</div></div></section>);
+}

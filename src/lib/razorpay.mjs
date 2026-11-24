@@ -56,7 +56,7 @@ export function readOrder(token, now = Date.now()) {
   return order;
 }
 
-async function razorpay(path, body) {
+export async function razorpay(path, body) {
   const { keyId, secret } = credentials();
   let response;
   try {

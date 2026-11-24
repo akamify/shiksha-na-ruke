@@ -29,10 +29,10 @@ Use a matching test key pair for sandbox testing. Using live keys enables real c
 - Use a Next.js Node server deployment with HTTPS. The previous static Sites/dist deployment cannot run these API routes; use a Node-capable host.
 - Configure automatic payment capture in the Razorpay Dashboard, or maintain an appropriate manual-capture process. This application verifies capture; it does not capture authorized payments itself.
 - Enable the required payment methods and complete Razorpay's account/domain activation requirements. Real checkout availability depends on the merchant account.
-- Razorpay is the durable source of payment records. This app has no separate donation database, webhook consumer, automatic receipt email, or tax receipt generation. Reconcile missed/late callbacks and donor enquiries in the Razorpay Dashboard using the payment ID and campaign/order reference. The success message is an acknowledgement, not a tax receipt.
+- Razorpay is authoritative for payment status. Orders, verified payment attempts and immutable donation acknowledgements are persisted in the shared ABGSS MongoDB database, using separate collections for this landing page. [Shared payment setup](shared-payments.md) describes admin tabs, reports and the central webhook. The main admin can enable automatic receipt emails with its founder-message template and worker; no tax certificate is generated.
 - The API has a small per-instance request limiter. A public deployment should also use an edge/shared rate limiter. Its proxy must overwrite untrusted x-forwarded-for values. Keep the public request origin intact through the reverse proxy.
 - If the tab closes before checkout returns, or the reference expires, use the Razorpay Dashboard for reconciliation. Do not ask the donor to pay again before checking a debit.
-- Future database/receipt automation should use signature-verified webhooks and unique provider event/payment IDs for idempotent processing. No webhook endpoint is currently advertised or required by this implementation.
+- Configure the shared signature-verified webhook at `https://abgss.org/api/donations/webhook`. It reconciles captured/failed payments and processed refunds even when checkout callbacks do not return. The main admin can also refresh recorded orders.
 
 ## Verification
 
@@ -47,3 +47,5 @@ node scripts/smoke-test.mjs
 Automated tests use dummy keys and mocked provider responses only. They cover amount bounds, order/signature tampering, expiry, captured/pending/failed/refunded states, mismatched payment details, safe error messages, request size/origin validation and rate limits. Complete a sandbox checkout with test credentials before deploying live donations.
 
 References: [Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps), [Create an order](https://razorpay.com/docs/api/orders/create), [Fetch a payment](https://razorpay.com/docs/api/payments/fetch-with-id).
+
+New receipts queue an email job in the shared `receiptEmails` collection. The main deployment supplies Brevo, the editable template and the worker/central webhook. This landing does not need SMTP credentials. Deploy both updated landing code and the main app to enable this flow.

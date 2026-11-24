@@ -159,3 +159,16 @@ test('production domain configuration does not block matching localhost in devel
     await assert.rejects(readPaymentRequest(localRequest(), 'local-production'), error => error.status === 403);
   } finally { if (originalMode === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = originalMode; }
 });
+
+test('one rupee checkout creates an order for exactly 100 paise', async () => {
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, 'https://api.razorpay.com/v1/orders');
+    const body = JSON.parse(options.body);
+    assert.equal(body.amount, 100);
+    return Response.json({ ...order, amount: 100 });
+  };
+  const result = await createDonationOrder(100);
+  assert.equal(result.amount, 100);
+  assert.equal(readOrder(result.orderToken).amount, 100);
+  assert.throws(() => validateAmount(99));
+});

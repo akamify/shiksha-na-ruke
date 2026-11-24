@@ -11,9 +11,10 @@ export async function readPaymentRequest(request, action) {
   // Next.js can expose an internal localhost URL even for a public request.
   // Host is the browser's destination; never trust a forwarded host here.
   const host = request.headers.get('host') || new URL(request.url).host;
-  const allowed = process.env.APP_ORIGIN
+  const localDevelopment = process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname) && origin.host === host;
+  const allowed = localDevelopment || (process.env.APP_ORIGIN
     ? origin.origin === process.env.APP_ORIGIN
-    : origin.host === host;
+    : origin.host === host);
   if (!allowed || !['http:', 'https:'].includes(origin.protocol) || originHeader !== origin.origin) {
     throw new PaymentError('Request origin is not allowed.', 403);
   }

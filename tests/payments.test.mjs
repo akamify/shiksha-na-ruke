@@ -145,3 +145,17 @@ test('origin validation supports internal Next URLs and pins deployed origin', a
   process.env.APP_ORIGIN = 'https://donate.example';
   await assert.rejects(readPaymentRequest(request('{}'), 'proxy'), error => error.status === 403);
 });
+
+test('production domain configuration does not block matching localhost in development', async () => {
+  const originalMode = process.env.NODE_ENV;
+  try {
+    process.env.APP_ORIGIN = 'https://landing.example';
+    process.env.NODE_ENV = 'development';
+    const localRequest = () => new Request('http://localhost:3100/api/donations/orders', {
+      method: 'POST', headers: { host: 'localhost:3100', origin: 'http://localhost:3100', 'content-type': 'application/json' }, body: '{}',
+    });
+    assert.deepEqual(await readPaymentRequest(localRequest(), 'local-development'), {});
+    process.env.NODE_ENV = 'production';
+    await assert.rejects(readPaymentRequest(localRequest(), 'local-production'), error => error.status === 403);
+  } finally { if (originalMode === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = originalMode; }
+});

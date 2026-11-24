@@ -11,3 +11,5 @@ Manage records at `https://abgss.org/admin/payments` using the landing tabs, sea
 See `ngofoundation/docs/landing-payments.md` in the workspace for the full collection map, deployment and verification instructions. The shared `payment-sources.mjs` and `payment-ledger.mjs` copies are maintained from the main project using `node scripts/sync-payment-ledger.mjs --write`. Never commit `.env` or provider secrets.
 
 New receipts queue an email job in the shared `receiptEmails` collection. The main deployment supplies Brevo, the editable template and the worker/central webhook. This landing does not need SMTP credentials. Deploy both updated landing code and the main app to enable this flow.
+
+Confirmed hosting origin: `https://neki-ki-deewar.abgss.org` for this Shiksha project. Its admin payment source remains Shiksha Na Ruke. This project has no submitted enquiry form, so SMTP credentials are not required here.

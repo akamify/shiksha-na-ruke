@@ -4,7 +4,7 @@ import { recordOrder, reconcilePayment } from './payment-ledger.mjs';
 
 const SOURCE = 'shiksha-na-ruke';
 const state = globalThis;
-async function connection() {
+export async function connection() {
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) throw new PaymentError('Donation recording is temporarily unavailable. Please contact the team.', 503);
   state.abgssPaymentMongo ??= new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 5000 }).connect().catch(error => {

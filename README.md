@@ -49,3 +49,5 @@ See [payment operations](docs/razorpay.md) for automatic capture, reconciliation
 Use a host supporting Next.js Node API routes, with HTTPS and environment secrets. Set `APP_ORIGIN` and `NEXT_PUBLIC_SITE_URL` to the exact real website origin. The retained `.openai/hosting.json` describes the previous static deployment and must be adapted before using that workflow; its old dist output is now under legacy. This migration does not publish or change the previously hosted site.
 
 Report downloads remain unpublished as in the original page. Historical reach figures retain their original year and overlap qualifications. No new tax-benefit or foreign-donation eligibility claims have been added.
+
+Hosting mapping: this project uses `https://neki-ki-deewar.abgss.org`. The Neki project uses `https://bhukhe-ko-bhojan.abgss.org`. Configure the respective origin in each project; admin records keep their original project source labels.

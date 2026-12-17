@@ -50,4 +50,4 @@ Use a host supporting Next.js Node API routes, with HTTPS and environment secret
 
 Report downloads remain unpublished as in the original page. Historical reach figures retain their original year and overlap qualifications. No new tax-benefit or foreign-donation eligibility claims have been added.
 
-Hosting mapping: this project uses `https://neki-ki-deewar.abgss.org`. The Neki project uses `https://bhukhe-ko-bhojan.abgss.org`. Configure the respective origin in each project; admin records keep their original project source labels.
+Hosting mapping: this project uses `https://neki-ki-deewar.abgss.org`. The Neki project uses `https://bhukhon-ko-bhojan.abgss.org`. Configure the respective origin in each project; admin records keep their original project source labels.

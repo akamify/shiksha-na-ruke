@@ -49,7 +49,7 @@ export function readOrder(token, now = Date.now()) {
   let order;
   try { order = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); }
   catch { throw new PaymentError('Invalid donation reference.'); }
-  if (!/^order_[A-Za-z0-9]+$/.test(order.id) || order.currency !== 'INR' || !Number.isFinite(order.expires) || order.expires < now) {
+  if (!order || !/^order_[A-Za-z0-9]+$/.test(order.id) || order.currency !== 'INR' || !Number.isFinite(order.expires) || order.expires < now) {
     throw new PaymentError('Donation reference expired or invalid. Please contact the team with your payment ID.');
   }
   validateAmount(order.amount);
@@ -81,13 +81,14 @@ export async function createDonationOrder(amount) {
     amount, currency: 'INR', receipt: `snr_${randomUUID().replaceAll('-', '')}`,
     partial_payment: false, notes: { campaign: CAMPAIGN },
   });
-  if (!/^order_[A-Za-z0-9]+$/.test(order.id) || order.amount !== amount || order.currency !== 'INR') {
+  if (!order || !/^order_[A-Za-z0-9]+$/.test(order.id) || order.amount !== amount || order.currency !== 'INR') {
     throw new PaymentError('Unable to prepare donation checkout.', 502);
   }
   return { keyId: credentials().keyId, orderId: order.id, amount, currency: 'INR', orderToken: signOrder(order) };
 }
 
 export async function verifyDonation(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new PaymentError('Invalid payment reference.');
   const order = readOrder(input.orderToken);
   const paymentId = input.razorpay_payment_id;
   if (input.razorpay_order_id !== order.id || typeof paymentId !== 'string' || !/^pay_[A-Za-z0-9]+$/.test(paymentId)) {
@@ -99,9 +100,12 @@ export async function verifyDonation(input) {
   const [payment, remoteOrder] = await Promise.all([
     razorpay(`payments/${paymentId}`), razorpay(`orders/${order.id}`),
   ]);
-  if (payment.id !== paymentId || payment.order_id !== order.id || payment.amount !== order.amount || payment.currency !== 'INR' ||
+  if (!payment || !remoteOrder || payment.id !== paymentId || payment.order_id !== order.id || payment.amount !== order.amount || payment.currency !== 'INR' ||
       remoteOrder.id !== order.id || remoteOrder.amount !== order.amount || remoteOrder.currency !== 'INR' || remoteOrder.notes?.campaign !== CAMPAIGN) {
     throw new PaymentError('Payment details do not match this donation.');
+  }
+  if (payment.amount_refunded > 0 || payment.refund_status === 'partial' || payment.refund_status === 'full') {
+    throw new PaymentError('This payment has a refund. Please contact the team with your payment ID.', 409);
   }
   if (payment.status === 'captured' && remoteOrder.status === 'paid' && remoteOrder.amount_paid === order.amount) {
     return { status: 'paid', paymentId, amount: order.amount, currency: 'INR' };

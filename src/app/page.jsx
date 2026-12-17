@@ -40,6 +40,10 @@ export default function Home() {
       <Closing />
     </main>
     <Footer />
-    <a className="mobile-sticky-cta" href="#donation-card">♥ &nbsp; Donate Now <span>↗</span></a>
+    <nav className="campaign-dock" aria-label="Campaign shortcuts">
+      <a href="#mission">Mission</a>
+      <a href="#work">Our work</a>
+      <a className="dock-give" href="#donation-card"><span aria-hidden="true">♥</span> Donate</a>
+    </nav>
   </>;
 }

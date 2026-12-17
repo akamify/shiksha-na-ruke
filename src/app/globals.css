@@ -15,3 +15,32 @@
 .payment-status-check { margin-top: 14px; }
 @media (max-width: 900px) { .nav-links { max-height: calc(100dvh - 110px); overflow-y: auto; } }
 @media (max-width: 380px) { .header .brand strong { font-size: 17px; } .nav { gap: 8px; } .nav-actions { gap: 5px; } .nav-donate { padding: 0 8px; } }
+
+.campaign-dock { display: none; }
+@media (max-width: 700px) {
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .campaign-dock {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.25fr;
+    position: fixed;
+    z-index: 90;
+    inset: auto 0 0;
+    gap: 4px;
+    padding: 7px max(12px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: #fffdf8;
+    border-top: 1px solid #d7dfd6;
+    box-shadow: 0 -4px 20px #173b2912;
+  }
+  .campaign-dock a {
+    display: flex; justify-content: center; align-items: center; gap: 6px;
+    min-height: 48px; border-radius: 12px; color: #244c3c;
+    font: 700 15px/1.25 system-ui, sans-serif; text-decoration: none;
+  }
+  .campaign-dock .dock-give { background: #15553f; color: white; }
+  .campaign-dock a:active { background: #e1eee6; color: #174936; }
+  body:has(input:focus, select:focus, textarea:focus, form[aria-busy="true"], button[aria-expanded="true"]) .campaign-dock { display: none; }
+  #donation-card { scroll-margin-top: 88px; }
+  #donation-card input { font-size: 16px; }
+  #donation-card button, #donation-card input { min-height: 48px; }
+  #donation-card [role="status"]:not(:empty) { margin-block: 12px; padding: 12px; background: #eef6ef; border-radius: 10px; color: #214331; overflow-wrap: anywhere; }
+}

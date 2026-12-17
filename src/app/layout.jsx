@@ -11,7 +11,7 @@ export const metadata = {
     ...(siteUrl ? { images: ['/assets/school-outreach.jpg'] } : {}),
   },
 };
-export const viewport = { themeColor: '#164237' };
+export const viewport = { viewportFit: 'cover', themeColor: '#164237' };
 export default function RootLayout({ children }) {
   return <html lang="hi"><head>
     <link rel="preconnect" href="https://fonts.googleapis.com" />

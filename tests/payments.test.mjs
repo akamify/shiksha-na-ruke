@@ -12,6 +12,18 @@ const secret = 'automated-tests-only-not-a-real-key';
 const order = { id: 'order_Test123', amount: 50000, currency: 'INR', status: 'paid', amount_paid: 50000, notes: { campaign: 'shiksha-na-ruke' } };
 const payment = { id: 'pay_Test123', order_id: order.id, amount: order.amount, currency: 'INR', status: 'captured' };
 
+test('partial refunds must not be acknowledged as a full donation', async () => {
+  provider({ amount_refunded: 100, refund_status: 'partial' });
+  await assert.rejects(verifyDonation(callback()), /refund/);
+});
+
+test('null provider responses and invalid verification bodies fail safely', async () => {
+  globalThis.fetch = async () => Response.json(null);
+  await assert.rejects(createDonationOrder(50000), /prepare donation/);
+  await assert.rejects(verifyDonation(callback()), /do not match/);
+  await assert.rejects(verifyDonation(null), /Invalid payment/);
+});
+
 beforeEach(() => {
   process.env.RAZORPAY_KEY_ID = 'rzp_test_automated';
   process.env.RAZORPAY_KEY_SECRET = secret;
@@ -171,4 +183,23 @@ test('one rupee checkout creates an order for exactly 100 paise', async () => {
   assert.equal(result.amount, 100);
   assert.equal(readOrder(result.orderToken).amount, 100);
   assert.throws(() => validateAmount(99));
+});
+
+test('production checkout pins the campaign domain if APP_ORIGIN is absent', async t => {
+  const publicUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const mode = process.env.NODE_ENV;
+  t.after(() => {
+    if (publicUrl === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = publicUrl;
+    if (mode === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = mode;
+  });
+  process.env.NODE_ENV = 'production';
+  delete process.env.NEXT_PUBLIC_SITE_URL;
+  for (const action of ['order', 'verify']) {
+    assert.deepEqual(await readPaymentRequest(request('{}', { origin: 'https://neki-ki-deewar.abgss.org' }), action), {});
+    await assert.rejects(readPaymentRequest(request('{}'), action), e => e.status === 403);
+  }
+  process.env.NEXT_PUBLIC_SITE_URL = 'https://staging.example/';
+  assert.deepEqual(await readPaymentRequest(request('{}', { origin: 'https://staging.example' }), 'verify'), {});
 });

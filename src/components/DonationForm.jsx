@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { prepareCheckoutViewport } from '../lib/checkout-viewport';
+
 const PENDING_KEY = 'shiksha-pending-payment';
 let checkoutScript;
 
@@ -27,13 +29,19 @@ function loadCheckout() {
 }
 
 async function postPayment(path, body) {
-  const response = await fetch(`/api/donations/${path}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body), signal: AbortSignal.timeout(25000),
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Unable to complete the payment request.');
-  return data;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch(`/api/donations/${path}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body), signal: controller.signal,
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Unable to complete the payment request.');
+    return data;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function rememberPayment(payment) {
@@ -100,6 +108,7 @@ export default function DonationForm() {
       setMessage('कृपया ₹1 से ₹1,00,000 के बीच की राशि चुनें।');
       return;
     }
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     inFlight.current = true;
     setBusy(true);
     setPaid(false);
@@ -125,11 +134,12 @@ export default function DonationForm() {
         } },
       });
       checkout.on('payment.failed', () => setMessage('भुगतान पूरा नहीं हुआ। Checkout में फिर प्रयास कर सकते हैं। राशि कटने पर पहले टीम से पुष्टि करें।'));
+      await prepareCheckoutViewport();
       checkout.open();
     } catch (error) {
       inFlight.current = false;
       setBusy(false);
-      setMessage(error.name === 'TimeoutError' ? 'भुगतान सेवा से संपर्क में समय लग रहा है। कृपया थोड़ी देर बाद प्रयास करें।' : error.message || 'Checkout could not open. Please try again.');
+      setMessage(error.name === 'AbortError' ? 'भुगतान सेवा से संपर्क में समय लग रहा है। कृपया थोड़ी देर बाद प्रयास करें।' : error.message || 'Checkout could not open. Please try again.');
     }
   }
 
@@ -139,7 +149,7 @@ export default function DonationForm() {
     <h3>Make a Contribution</h3>
     <p>Choose your preferred amount</p>
     <form onSubmit={handleSubmit} aria-busy={busy}>
-      <div className="frequency"><button type="button" className="frequency-active" aria-pressed="true">One-time donation</button></div>
+      <p className="payment-note">One-time donation</p>
       <div className="amount-grid" role="group" aria-label="Donation amount">
         {[500, 1000, 2500, 5000, 10000].map(amount => <button type="button" key={amount} disabled={busy || Boolean(pending)} className={!customMode && selectedAmount === amount ? 'amount-active' : ''} aria-pressed={!customMode && selectedAmount === amount} onClick={() => { setSelectedAmount(amount); setCustomMode(false); setCustomAmount(''); setMessage(''); setPaid(false); }}>₹{amount.toLocaleString('en-IN')}</button>)}
         <button type="button" disabled={busy || Boolean(pending)} className={customMode ? 'amount-active' : ''} aria-pressed={customMode} onClick={() => { setCustomMode(true); customInput.current?.focus(); }}>Other</button>

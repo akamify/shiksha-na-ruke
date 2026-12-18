@@ -40,7 +40,7 @@ Only interactive controls use client components. Presentation sections render on
 
 Credentials are in ignored `.env`; the secret is server-only. Restart the server after changing credentials. Live keys enable real charges when a visitor completes checkout. Shared keys should be rotated before launch. Test mode requires a matching Razorpay test key pair.
 
-One-time contributions support ₹1–₹1,00,000. The server creates INR orders and verifies signature, order association, amount, currency, campaign and captured status. Pending verification can be retried without another payment. Monthly subscriptions and automatic tax receipts are not implemented. Razorpay is authoritative for status; orders, verified payments and donation acknowledgements are also stored in the shared ABGSS MongoDB database. The main admin provides campaign-specific payment tabs and report downloads; see [shared payment setup](docs/shared-payments.md).
+One-time contributions support ₹50–₹1,00,000. The server creates INR orders and verifies signature, order association, amount, currency, campaign and captured status. Pending verification can be retried without another payment. Monthly subscriptions and automatic tax receipts are not implemented. Razorpay is authoritative for status; orders, verified payments and donation acknowledgements are also stored in the shared ABGSS MongoDB database. The main admin provides campaign-specific payment tabs and report downloads; see [shared payment setup](docs/shared-payments.md).
 
 See [payment operations](docs/razorpay.md) for automatic capture, reconciliation and hosting settings. Automated tests mock the provider and make no real payment requests. A sandbox checkout still needs to be completed before live launch.
 

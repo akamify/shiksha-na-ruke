@@ -28,8 +28,8 @@ async function durable(work) {
     throw new PaymentError('Unable to record the donation. If money was debited, please contact the team with your payment ID.', 503);
   }
 }
-export async function saveDonationOrder(order) {
-  return durable(({ db }) => recordOrder(db, SOURCE, order, mode()));
+export async function saveDonationOrder(order, donor) {
+  return durable(({ db }) => recordOrder(db, SOURCE, order, mode(), undefined, null, donor));
 }
 export async function saveVerifiedDonation(orderId, paymentId) {
   return durable(async ({ db, client }) => {

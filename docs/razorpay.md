@@ -18,7 +18,7 @@ Use a matching test key pair for sandbox testing. Using live keys enables real c
 
 ## Flow
 
-1. `POST /api/donations/orders` accepts an integer amount in paise, from 100 to 10,000,000 (₹1–₹1,00,000), and creates an INR order with a campaign note.
+1. `POST /api/donations/orders` accepts an integer amount in paise, from 5,000 to 10,000,000 (₹50–₹1,00,000), and creates an INR order with a campaign note.
 2. The server returns the public key ID, order details and an HMAC-signed order reference valid for 24 hours. The secret never goes to the browser.
 3. Checkout collects payment details directly through Razorpay. The page prevents duplicate clicks while checkout is active.
 4. `POST /api/donations/verify` validates the server-issued order reference and Razorpay signature, then fetches the payment and order from Razorpay. Amount, currency, order association and campaign must match. Success requires a captured payment and a paid order.

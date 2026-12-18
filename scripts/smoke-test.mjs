@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3122'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, APP_ORIGIN: 'http://127.0.0.1:3122' } });
+const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3122'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MONGODB_URI: '', APP_ORIGIN: 'http://127.0.0.1:3122' } });
 let output = '';
 server.stdout.on('data', chunk => { output += chunk; });
 server.stderr.on('data', chunk => { output += chunk; });
@@ -27,7 +27,7 @@ try {
   const post = (path, body, origin = base) => fetch(base + path, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(body),
   });
-  assert.equal((await post('/api/donations/orders', { amount: 0 })).status, 400);
+  assert.equal((await post('/api/donations/orders', { amount: 4999, donor: { name: 'Test Donor', email: 'donor@example.test' } })).status, 400);
   assert.equal((await post('/api/donations/orders', { amount: 50000 }, 'https://other.example')).status, 403);
   assert.equal((await post('/api/donations/verify', { orderToken: 'invalid' })).status, 400);
   console.log('Production HTTP checks passed: homepage, assets, 404, amount validation, origin rejection and forged-reference rejection. No provider requests were made.');

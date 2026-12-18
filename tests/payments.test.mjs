@@ -54,7 +54,11 @@ function provider(paymentOverrides = {}, orderOverrides = {}) {
 
 test('amount limits reject invalid and fractional minor units', () => {
   for (const amount of [0, -1, 99, 100.5, 10000001, '50000', null, NaN, Infinity]) assert.throws(() => validateAmount(amount));
-  assert.equal(validateAmount(100), 100);
+  assert.equal(validateAmount(100, 1), 100);
+  assert.equal(validateAmount(200, 2), 200);
+  assert.throws(() => validateAmount(199, 2));
+  assert.throws(() => validateAmount(9999, 100), /₹100/);
+  assert.equal(validateAmount(5000), 5000);
   assert.equal(validateAmount(10000000), 10000000);
 });
 
@@ -172,16 +176,16 @@ test('production domain configuration does not block matching localhost in devel
   } finally { if (originalMode === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = originalMode; }
 });
 
-test('one rupee checkout creates an order for exactly 100 paise', async () => {
+test('fifty rupee checkout creates an order for exactly 5000 paise', async () => {
   globalThis.fetch = async (url, options) => {
     assert.equal(url, 'https://api.razorpay.com/v1/orders');
     const body = JSON.parse(options.body);
-    assert.equal(body.amount, 100);
-    return Response.json({ ...order, amount: 100 });
+    assert.equal(body.amount, 5000);
+    return Response.json({ ...order, amount: 5000 });
   };
-  const result = await createDonationOrder(100);
-  assert.equal(result.amount, 100);
-  assert.equal(readOrder(result.orderToken).amount, 100);
+  const result = await createDonationOrder(5000);
+  assert.equal(result.amount, 5000);
+  assert.equal(readOrder(result.orderToken).amount, 5000);
   assert.throws(() => validateAmount(99));
 });
 

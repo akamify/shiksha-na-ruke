@@ -44,3 +44,125 @@
   #donation-card button, #donation-card input { min-height: 48px; }
   #donation-card [role="status"]:not(:empty) { margin-block: 12px; padding: 12px; background: #eef6ef; border-radius: 10px; color: #214331; overflow-wrap: anywhere; }
 }
+
+.donor-details {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 18px 0 16px;
+  padding: 0;
+  border: 0;
+}
+.donor-details legend { margin-bottom: 10px; font-weight: 700; }
+.donor-details label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+.donor-details label span { display: inline; font-weight: 400; }
+.donor-details input,
+#donation-card input[type="number"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #bdcbbb;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+}
+.donor-details input:focus-visible,
+#donation-card input[type="number"]:focus-visible {
+  outline: 2px solid #245b42;
+  outline-offset: 2px;
+}
+.donor-dialog {
+  max-width: 440px;
+  max-height: calc(100dvh - 24px);
+}
+.donor-dialog form { padding: 28px; }
+.donor-dialog h2 {
+  padding-right: 46px;
+  font-size: 25px;
+  line-height: 1.2;
+  outline: none;
+}
+.donor-dialog .dialog-close { width: 44px; height: 44px; }
+.donor-dialog .donor-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  border-radius: 8px;
+  background: #edf3e8;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.donor-total strong { flex-shrink: 0; font-size: 18px; }
+.donor-dialog .donor-continue { min-height: 48px; }
+.donor-amount {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 16px 0 0;
+  border: 0;
+}
+.donor-amount legend { margin-bottom: 8px; font-weight: 700; }
+.donor-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.donor-presets button {
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid #bdcbbb;
+  border-radius: 8px;
+  background: white;
+  color: #245b42;
+  font-weight: 700;
+}
+.donor-presets button[aria-pressed="true"] {
+  border-color: #245b42;
+  background: #edf3e8;
+}
+.donor-amount label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+.donor-amount input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #bdcbbb;
+  border-radius: 8px;
+  background: white;
+  font-size: 16px;
+}
+.donor-dialog :focus-visible { outline-offset: 2px; }
+#donation-card { scroll-margin-top: 92px; }
+@media (max-width: 560px) {
+  .donor-dialog {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .donor-dialog form {
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  .donor-dialog h2 { font-size: 23px; }
+}
+
+/* Floating contact shortcuts */
+.floating-contact { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; z-index: 40; }
+.floating-contact-link { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: #fff; border: 2px solid #fff; box-shadow: 0 4px 18px #102f2733; transition: transform .2s ease, box-shadow .2s ease; }
+.floating-contact-call { background: #175637; }
+.floating-contact-whatsapp { background: #128c47; }
+.floating-contact-link svg { width: 27px; height: 27px; }
+.floating-contact-link:hover { transform: translateY(-3px); box-shadow: 0 7px 22px #102f2744; }
+.floating-contact-link:focus-visible { outline: 3px solid #f5af20; outline-offset: 4px; }
+@media (max-width: 600px) { .floating-contact { right: max(14px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); gap: 10px; } .floating-contact-link { width: 48px; height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .floating-contact-link { transition: none; } }
+@media print { .floating-contact { display: none; } }
+
+body:has(.donor-dialog[open]) { overflow: hidden; }
+body.checkout-open .campaign-dock { visibility: hidden; }
+.donor-dialog { border: 0; border-radius: 20px; padding: 0; width: calc(100% - 32px); background: #fffdf6; color: #173c2f; }
+.donor-dialog::backdrop { background: #122f28a6; backdrop-filter: blur(4px); }
+.donor-dialog .dialog-close { position: absolute; top: 14px; right: 14px; border: 1px solid #bdcbbb; border-radius: 50%; background: white; color: #173c2f; font-size: 24px; }
+.donor-continue { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 16px; padding: 0 16px; border: 0; border-radius: 10px; background: #15553f; color: white; font-weight: 700; }
+.donor-dialog .payment-status:not(:empty) { margin-top: 8px; }
+.donor-dialog .payment-status:empty { display: none; }
+@media (max-width: 560px) { .donor-dialog { width: 100%; border-radius: 22px 22px 0 0; } }

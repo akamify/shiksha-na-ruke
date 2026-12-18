@@ -1,6 +1,8 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
-export const MIN_PAISE = 100;
+import { DEFAULT_MIN_DONATION_RUPEES } from './donation-limits.mjs';
+
+export const MIN_PAISE = DEFAULT_MIN_DONATION_RUPEES * 100;
 export const MAX_PAISE = 10_000_000; // ₹1,00,000 per contribution.
 const CAMPAIGN = 'shiksha-na-ruke';
 
@@ -15,9 +17,9 @@ function credentials() {
   return { keyId, secret };
 }
 
-export function validateAmount(amount) {
-  if (!Number.isSafeInteger(amount) || amount < MIN_PAISE || amount > MAX_PAISE) {
-    throw new PaymentError('Please choose an amount between ₹1 and ₹1,00,000, with at most two decimal places.');
+export function validateAmount(amount, minimumRupees = DEFAULT_MIN_DONATION_RUPEES) {
+  if (!Number.isSafeInteger(amount) || amount < minimumRupees * 100 || amount > MAX_PAISE) {
+    throw new PaymentError(`Please choose an amount between ₹${minimumRupees.toLocaleString("en-IN")} and ₹1,00,000, with at most two decimal places.`);
   }
   return amount;
 }
@@ -49,10 +51,9 @@ export function readOrder(token, now = Date.now()) {
   let order;
   try { order = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); }
   catch { throw new PaymentError('Invalid donation reference.'); }
-  if (!order || !/^order_[A-Za-z0-9]+$/.test(order.id) || order.currency !== 'INR' || !Number.isFinite(order.expires) || order.expires < now) {
+  if (!order || !/^order_[A-Za-z0-9]+$/.test(order.id) || order.currency !== 'INR' || !Number.isFinite(order.expires) || order.expires < now || !Number.isSafeInteger(order.amount) || order.amount < 100 || order.amount > MAX_PAISE) {
     throw new PaymentError('Donation reference expired or invalid. Please contact the team with your payment ID.');
   }
-  validateAmount(order.amount);
   return order;
 }
 
@@ -75,8 +76,8 @@ export async function razorpay(path, body) {
   catch { throw new PaymentError('Invalid response from the payment provider.', 502); }
 }
 
-export async function createDonationOrder(amount) {
-  validateAmount(amount);
+export async function createDonationOrder(amount, minimumRupees = DEFAULT_MIN_DONATION_RUPEES) {
+  validateAmount(amount, minimumRupees);
   const order = await razorpay('orders', {
     amount, currency: 'INR', receipt: `snr_${randomUUID().replaceAll('-', '')}`,
     partial_payment: false, notes: { campaign: CAMPAIGN },

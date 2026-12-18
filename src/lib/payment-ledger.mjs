@@ -55,6 +55,7 @@ export async function recordOrder(
   mode,
   cause,
   campaignSlug = null,
+  donor = null,
 ) {
   if (!["live", "test"].includes(mode))
     throw new PaymentError("Payments are not configured.", 503);
@@ -70,6 +71,7 @@ export async function recordOrder(
         source: source.id,
         cause: cause || source.label,
         campaignSlug,
+        ...(donor && { donor }),
         mode,
         status: "created",
         createdAt: new Date(),
@@ -279,7 +281,7 @@ export async function reconcilePayment({
           mode: local.mode,
           status,
           method: payment.method || "",
-          donor: {
+          donor: local.donor || {
             name: payment.notes?.donor_name || "",
             email: payment.email || "",
             phone: payment.contact || "",
